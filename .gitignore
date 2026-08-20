@@ -1,0 +1,26 @@
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets — never commit private keys or encryption material
+universe_key
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Generated PKI (keep ca.conf)
+secure-data/ca.crt
+secure-data/ca.key
+secure-data/index.txt
+secure-data/index.txt.attr
+secure-data/*.old
+secure-data/*.pem
+
+# Local Helm / kube leftovers
+charts/
+*.tgz
+kubeconfig
+kubeconfig.*

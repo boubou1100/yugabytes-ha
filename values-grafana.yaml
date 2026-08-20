@@ -1,0 +1,10 @@
+adminUser: admin
+# Set locally before install. Do not commit a real password.
+adminPassword: CHANGE_ME
+
+service:
+  type: LoadBalancer
+
+persistence:
+  enabled: true
+  storageClassName: "local-path"

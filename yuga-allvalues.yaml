@@ -1,0 +1,388 @@
+COMPUTED VALUES:
+AZ: ""
+Component: yugabytedb
+Image:
+  pullPolicy: IfNotPresent
+  pullSecretName: ""
+  repository: yugabytedb/yugabyte
+  tag: 2025.1.0.1-b3
+PodManagementPolicy: Parallel
+Services:
+- label: yb-master
+  memory_limit_to_ram_ratio: 0.85
+  name: yb-masters
+  ports:
+    http-ui: "7000"
+    tcp-rpc-port: "7100"
+    yugabyted-ui: "15433"
+  skipHealthChecks: false
+- label: yb-tserver
+  name: yb-tservers
+  ports:
+    http-ui: "9000"
+    http-ycql-met: "12000"
+    http-yedis-met: "11000"
+    http-ysql-met: "13000"
+    tcp-rpc-port: "9100"
+    tcp-ybc-port: "18018"
+    tcp-yedis-port: "6379"
+    tcp-yql-port: "9042"
+    tcp-ysql-port: "5433"
+    yugabyted-ui: "15433"
+  skipHealthChecks: false
+affinity: {}
+authCredentials:
+  ycql:
+    keyspace: ""
+    password: ""
+    passwordSecretName: ""
+    user: ""
+  ysql:
+    database: ""
+    password: ""
+    passwordSecretName: ""
+    user: ""
+commonLabels: {}
+defaultServiceScope: AZ
+disableYsql: false
+dnsConfig: {}
+dnsPolicy: ""
+domainName: cluster.local
+enableLoadBalancer: true
+fullnameOverride: ""
+gflags:
+  master:
+    default_memory_limit_to_ram_ratio: 0.85
+  tserver: {}
+helm2Legacy: false
+ip_version_support: v4_only
+isMultiAz: false
+istioCompatibility:
+  enabled: false
+legacyVolumeClaimAnnotations: false
+master:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: topology.kubernetes.io/zone
+            operator: In
+            values:
+            - zone-a
+            - zone-b
+            - zone-c
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+              - yb-master
+          topologyKey: topology.kubernetes.io/zone
+        weight: 100
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - yb-master
+        topologyKey: kubernetes.io/hostname
+  customReadinessProbe: {}
+  customStartupProbe: {}
+  extraEnv: []
+  extraVolumeMounts: []
+  extraVolumes: []
+  gflagsChecksum: ""
+  memoryLimitHardPercentage: 85
+  podAnnotations: {}
+  podLabels: {}
+  readinessProbe:
+    enabled: false
+    failureThreshold: 3
+    initialDelaySeconds: 30
+    periodSeconds: 20
+    successThreshold: 1
+    timeoutSeconds: 10
+  secretEnv: []
+  serviceAccount: ""
+  startupProbe:
+    enabled: false
+    failureThreshold: 30
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 5
+  tolerations: []
+masterAddresses: ""
+multicluster:
+  createCommonTserverService: false
+  createServiceExports: false
+  createServicePerPod: false
+  kubernetesClusterId: ""
+  mcsApiVersion: multicluster.x-k8s.io/v1alpha1
+nameOverride: ""
+networkAnnotation: {}
+nodeSelector: {}
+oldNamingStyle: true
+otelCollector:
+  enabled: false
+  exporters: {}
+  image: ""
+  recievers:
+    ysql:
+      lineStartPattern: (?P<timestamp_with_ms>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}[.]\d{3}
+        \w{3})[ ][[](?P<process_id>\d+)[]][ ]
+      regex: '(?P<timestamp_with_ms>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}[.]\d{3} \w{3})[
+        ][[](?P<process_id>\d+)[]][ ](?P<log_level>\w+):  AUDIT: (?P<audit_type>\w+),(?P<statement_id>\d+),(?P<substatement_id>\d+),(?P<class>\w+),(?P<command>[^,]+),(?P<object_type>[^,]*),(?P<object_name>[^,]*),(?P<statement>(.|\n|\r|\s)*)'
+      timestamp:
+        layout: '%Y-%m-%d %H:%M:%S.%L %Z'
+        parse_from: attributes.timestamp_with_ms
+  resources: {}
+  secretEnv: []
+partition:
+  master: 0
+  tserver: 0
+podSecurityContext:
+  enabled: false
+  fsGroup: 10001
+  runAsGroup: 10001
+  runAsNonRoot: true
+  runAsUser: 10001
+preflight:
+  skipAll: false
+  skipBind: false
+  skipUlimit: false
+replicas:
+  master: 3
+  totalMasters: 3
+  tserver: 3
+resource:
+  master:
+    limits:
+      cpu: 1
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  tserver:
+    limits:
+      cpu: 1
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+resources: {}
+serviceEndpoints:
+- annotations: {}
+  app: yb-master
+  clusterIP: ""
+  externalTrafficPolicy: ""
+  loadBalancerIP: ""
+  name: yb-master-ui
+  ports:
+    http-ui: "7000"
+  scope: AZ
+  type: LoadBalancer
+- annotations: {}
+  app: yb-tserver
+  clusterIP: ""
+  externalTrafficPolicy: ""
+  loadBalancerIP: ""
+  name: yb-tserver-service
+  ports:
+    tcp-yedis-port: "6379"
+    tcp-yql-port: "9042"
+    tcp-ysql-port: "5433"
+  scope: AZ
+  type: LoadBalancer
+- annotations: {}
+  app: yb-master
+  clusterIP: ""
+  externalTrafficPolicy: ""
+  loadBalancerIP: ""
+  name: yugabyted-ui-service
+  ports:
+    yugabyted-ui: "15433"
+  scope: AZ
+  sessionAffinity: ClientIP
+  type: LoadBalancer
+serviceMonitor:
+  commonMetricRelabelings:
+  - regex: (.*)
+    replacement: $1
+    sourceLabels:
+    - __name__
+    targetLabel: saved_name
+  - regex: handler_latency_(yb_[^_]*)_([^_]*)_([^_]*)(.*)
+    replacement: $1
+    sourceLabels:
+    - __name__
+    targetLabel: server_type
+  - regex: handler_latency_(yb_[^_]*)_([^_]*)_([^_]*)(.*)
+    replacement: $2
+    sourceLabels:
+    - __name__
+    targetLabel: service_type
+  - regex: handler_latency_(yb_[^_]*)_([^_]*)_([^_]*)(_sum|_count)?
+    replacement: $3
+    sourceLabels:
+    - __name__
+    targetLabel: service_method
+  - regex: handler_latency_(yb_[^_]*)_([^_]*)_([^_]*)(_sum|_count)?
+    replacement: rpc_latency$4
+    sourceLabels:
+    - __name__
+    targetLabel: __name__
+  enabled: false
+  extraLabels: {}
+  interval: 30s
+  master:
+    enabled: true
+    interval: ""
+    path: /prometheus-metrics
+    port: http-ui
+  tserver:
+    enabled: true
+    interval: ""
+    path: /prometheus-metrics
+    port: http-ui
+  ycql:
+    enabled: true
+    interval: ""
+    path: /prometheus-metrics
+    port: http-ycql-met
+  yedis:
+    enabled: true
+    interval: ""
+    path: /prometheus-metrics
+    port: http-yedis-met
+  ysql:
+    enabled: true
+    interval: ""
+    path: /prometheus-metrics
+    port: http-ysql-met
+statefulSetAnnotations: {}
+storage:
+  ephemeral: false
+  master:
+    count: 2
+    size: 10Gi
+    storageClass: ""
+  tserver:
+    count: 2
+    size: 10Gi
+    storageClass: ""
+tls:
+  certManager:
+    bootstrapSelfsigned: true
+    certificates:
+      algorithm: RSA
+      commonNameRequired: false
+      duration: 2160h
+      keySize: 2048
+      renewBefore: 360h
+    clusterIssuer: cluster-ca
+    customIssuer:
+      group: cert-manager.io
+      kind: Issuer
+      name: yugabyte-ca
+    enabled: true
+    issuer: yugabyte-ca
+    useClusterIssuer: false
+    useCustomIssuer: false
+  clientCert:
+    cert: ""
+    key: ""
+  clientToServer: true
+  enabled: true
+  insecure: false
+  nodeCert:
+    cert: ""
+    key: ""
+  nodeToNode: true
+  rootCA:
+    cert: ""
+    key: ""
+tserver:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: topology.kubernetes.io/zone
+            operator: In
+            values:
+            - zone-a
+            - zone-b
+            - zone-c
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+              - yb-master
+          topologyKey: topology.kubernetes.io/zone
+        weight: 100
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - yb-master
+        topologyKey: kubernetes.io/hostname
+  customReadinessProbe: {}
+  customStartupProbe: {}
+  extraEnv: []
+  extraVolumeMounts: []
+  extraVolumes: []
+  gflagsChecksum: ""
+  memoryLimitHardPercentage: 85
+  podAnnotations: {}
+  podLabels: {}
+  readinessProbe:
+    enabled: false
+    failureThreshold: 3
+    initialDelaySeconds: 30
+    periodSeconds: 20
+    successThreshold: 1
+    timeoutSeconds: 10
+  secretEnv: []
+  serverBroadcastAddress: ""
+  serviceAccount: ""
+  startupProbe:
+    enabled: false
+    failureThreshold: 30
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 5
+  tolerations: []
+updateStrategy:
+  type: RollingUpdate
+useOldPodDisruptionBudget: true
+ybCleanup: {}
+ybc:
+  enabled: false
+yugabytedUi:
+  enabled: true
+  metricsSnapshotter:
+    enabled: true
+    interval: 11000
+    whitelist:
+    - handler_latency_yb_tserver_TabletServerService_Read_count
+    - handler_latency_yb_tserver_TabletServerService_Write_count
+    - handler_latency_yb_tserver_TabletServerService_Read_sum
+    - handler_latency_yb_tserver_TabletServerService_Write_sum
+    - disk_usage
+    - cpu_usage
+    - node_up
+  recoverWithoutFailure: true
+  recoveryInterval: 30s

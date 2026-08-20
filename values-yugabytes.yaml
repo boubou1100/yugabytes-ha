@@ -1,0 +1,113 @@
+gflags:
+  master:
+    default_memory_limit_to_ram_ratio: 0.85
+  tserver: {}
+tls:
+  certManager:
+    bootstrapSelfsigned: true
+    certificates:
+      algorithm: RSA
+      commonNameRequired: false
+      duration: 2160h
+      keySize: 2048
+      renewBefore: 360h
+    clusterIssuer: cluster-ca
+    customIssuer:
+      group: cert-manager.io
+      kind: Issuer
+      name: yugabyte-ca
+    enabled: false
+    issuer: yugabyte-ca
+    useClusterIssuer: false
+    useCustomIssuer: false
+  clientCert:
+    cert: ""
+    key: ""
+  clientToServer: true
+  enabled: true
+  insecure: false
+  nodeCert:
+    cert: ""
+    key: ""
+  nodeToNode: true
+  # Inject locally (base64 PEM). Do not commit real CA material.
+  rootCA:
+    cert: ""
+    key: ""
+resource:
+  master:
+    limits:
+      cpu: 1
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  tserver:
+    limits:
+      cpu: 1
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+master:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                  - zone-a
+                  - zone-b
+                  - zone-c
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - yb-master
+          topologyKey: "kubernetes.io/hostname"
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - yb-master
+            topologyKey: "topology.kubernetes.io/zone"
+tserver:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                  - zone-a
+                  - zone-b
+                  - zone-c
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - yb-master
+          topologyKey: "kubernetes.io/hostname"
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - yb-master
+            topologyKey: "topology.kubernetes.io/zone"

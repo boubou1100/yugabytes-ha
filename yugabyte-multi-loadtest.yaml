@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: yugabyte-loadtests
+  namespace: default
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        # YCQL CassandraKeyValue
+        - name: ycql-keyvalue
+          image: yugabytedb/yb-sample-apps:latest
+          command: ["java", "-jar", "yb-sample-apps.jar"]
+          args:
+            - "--workload"
+            - "CassandraKeyValue"
+            - "--nodes"
+            - "yb-tserver-0.yb-tservers.default.svc.cluster.local:9042,yb-tserver-1.yb-tservers.default.svc.cluster.local:9042,yb-tserver-2.yb-tservers.default.svc.cluster.local:9042"
+            - "--username"
+            - "cassandra"
+            - "--password"
+            - "cassandra"
+            - "--num_unique_keys"
+            - "1000000"
+            - "--num_reads"
+            - "200000"
+            - "--num_writes"
+            - "800000"
+            - "--num_threads_read"
+            - "8"
+            - "--num_threads_write"
+            - "8"
+
+        # YSQL SqlInserts
+        - name: ysql-inserts
+          image: yugabytedb/yb-sample-apps:latest
+          command: ["java", "-jar", "yb-sample-apps.jar"]
+          args:
+            - "--workload"
+            - "SqlInserts"
+            - "--nodes"
+            - "yb-tserver-0.yb-tservers.default.svc.cluster.local:5433,yb-tserver-1.yb-tservers.default.svc.cluster.local:5433,yb-tserver-2.yb-tservers.default.svc.cluster.local:5433"
+            - "--username"
+            - "yugabyte"
+            - "--password"
+            - "yugabyte"
+            - "--num_unique_keys"
+            - "1000000"
+            - "--num_reads"
+            - "200000"
+            - "--num_writes"
+            - "800000"
+            - "--num_threads_read"
+            - "8"
+            - "--num_threads_write"
+            - "8"
